@@ -5,3 +5,4 @@ Werkzeug
 pandas
 bcrypt
 gunicorn
+cryptography
