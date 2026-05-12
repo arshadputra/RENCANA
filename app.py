@@ -16,7 +16,6 @@ import os
 import shutil
 import re
 print("Privacy library loaded")
-
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'supersecretkey'
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///users.db'
@@ -436,3 +435,5 @@ def delete_file(filename):
 
 if __name__ == '__main__':
     app.run(debug=True)
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
