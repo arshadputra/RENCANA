@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="text-center mb-4">
+
+    <img src="{{ url_for('static', filename='bg2.png') }}"
+         style="height: 90px; width: auto;">
+
+</div>
+<div class="row justify-content-center align-items-center" style="min-height:80vh;">
+
+    <div class="col-md-6">
+
+        <div class="card p-5">
+
+            <div class="text-center mb-4">
+
+                <h1 class="fw-bold">
+                    🛡 Create Account
+                </h1>
+
+                <p class="text-light">
+                    Register securely to access privacy protection services
+                </p>
+
+            </div>
+
+            <form method="POST">
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Username
+                    </label>
+
+                    <input type="text"
+                           name="username"
+                           class="form-control form-control-lg"
+                           placeholder="Choose username"
+                           required>
+
+                </div>
+
+                <div class="mb-2">
+
+                    <label class="form-label">
+                        Password
+                    </label>
+
+                    <input type="password"
+                           name="password"
+                           class="form-control form-control-lg"
+                           placeholder="Create secure password"
+                           required>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <small class="text-secondary">
+
+                        Password must contain:
+                        <br>
+                        • Minimum 12 characters
+                        <br>
+                        • Uppercase letter
+                        <br>
+                        • Lowercase letter
+                        <br>
+                        • Number
+                        <br>
+                        • Special character
+
+                    </small>
+
+                </div>
+
+                <div class="d-grid">
+
+                    <button type="submit"
+                            class="btn btn-custom btn-lg">
+
+                        Create Account
+
+                    </button>
+
+                </div>
+
+            </form>
+
+            <hr class="my-4">
+
+            <div class="text-center">
+
+                <p>
+                    Already have an account?
+                </p>
+
+                <a href="/login"
+                   class="btn btn-outline-light">
+
+                    Login
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
