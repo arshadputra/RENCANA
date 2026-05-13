@@ -15,7 +15,17 @@ from privacy_library.encryption import encrypt_data, decrypt_data
 import os
 import shutil
 import re
+from datetime import datetime
+
 print("Privacy library loaded")
+def log_activity(username, action):
+
+    with open("activity.log", "a") as log:
+
+        timestamp = datetime.now().strftime("%Y-%m-%d %I:%M %p")
+
+        log.write(f"[{timestamp}] {username} {action}\n")
+
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'supersecretkey'
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///users.db'
@@ -105,8 +115,9 @@ def login():
             return redirect(url_for('login'))
 
         login_user(user)
-
         flash("Login successful.")
+
+        log_activity(username, "logged into the system")
 
         return redirect(url_for('dashboard'))
 
