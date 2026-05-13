@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Activity Logs</h2>
+
+    <div class="card p-3">
+
+        {% if logs %}
+
+            {% for log in logs %}
+
+                <p>{{ log }}</p>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No activity logs found.</p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

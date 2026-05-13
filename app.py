@@ -452,3 +452,22 @@ def delete_file(filename):
     flash("File securely deleted")
     return redirect(url_for('dashboard'))
 
+@app.route('/activity-logs')
+@login_required
+def activity_logs():
+
+    logs = []
+
+    if os.path.exists("activity.log"):
+
+        with open("activity.log", "r") as log_file:
+
+            logs = log_file.readlines()
+
+    logs.reverse()
+
+    return render_template(
+        "activity_logs.html",
+        logs=logs
+    )    
+
