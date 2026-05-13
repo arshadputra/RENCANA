@@ -1,0 +1,8 @@
+[2026-05-13 11:53 AM] aiman logged into the system
+[2026-05-13 12:03 PM] aiman uploaded file: username-for-test-user.csv
+[2026-05-13 12:10 PM] aiman encrypted file: username-for-test-user.csv
+[2026-05-13 12:10 PM] aiman anonymized file: username-for-test-user.csv
+[2026-05-13 12:10 PM] aiman masked file: username-for-test-user.csv
+[2026-05-13 12:10 PM] aiman secure deleted data in file: username-for-test-user.csv
+[2026-05-13 12:10 PM] aiman restored data from file: deleted_username-for-test-user.csv
+[2026-05-13 12:10 PM] aiman decrypted file: encrypted_username-for-test-user.csv

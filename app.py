@@ -144,6 +144,7 @@ def create_folder():
 @app.route('/upload', methods=['POST'])
 @login_required
 def upload():
+
     file = request.files.get('file')
 
     if not file or file.filename == "":
@@ -151,32 +152,30 @@ def upload():
         return redirect(url_for('dashboard'))
 
     allowed = ('.csv', '.pdf', '.docx', '.txt')
+
     if not file.filename.lower().endswith(allowed):
         flash("Unsupported file type")
         return redirect(url_for('dashboard'))
 
-    user_folder = os.path.join(app.config['UPLOAD_FOLDER'], current_user.username)
+    user_folder = os.path.join(
+        app.config['UPLOAD_FOLDER'],
+        current_user.username
+    )
+
     os.makedirs(user_folder, exist_ok=True)
 
     filename = secure_filename(file.filename)
+
     file.save(os.path.join(user_folder, filename))
 
-    flash("File uploaded successfully")
-    return redirect(url_for('dashboard'))
-
-
-
-    # Ensure the user's upload directory exists
-    user_folder = os.path.join(app.config['UPLOAD_FOLDER'], current_user.username)
-    os.makedirs(user_folder, exist_ok=True)
-
-    filename = secure_filename(file.filename)
-    save_path = os.path.join(user_folder, filename)
-    file.save(save_path)
+    log_activity(
+        current_user.username,
+        f"uploaded file: {filename}"
+    )
 
     flash("File uploaded successfully")
-    return redirect(url_for('dashboard'))
 
+    return redirect(url_for('dashboard'))
 @app.route('/logout')
 @login_required
 def logout():
@@ -186,6 +185,7 @@ def logout():
     flash("Logged out successfully.")
 
     return redirect(url_for('login'))
+
 @app.route('/anonymize/<filename>')
 @login_required
 def anonymize_file(filename):
@@ -194,7 +194,10 @@ def anonymize_file(filename):
         flash("Anonymization only supports CSV files")
         return redirect(url_for('dashboard'))
 
-    user_folder = os.path.join(app.config['UPLOAD_FOLDER'], current_user.username)
+    user_folder = os.path.join(
+        app.config['UPLOAD_FOLDER'],
+        current_user.username
+    )
 
     input_path = os.path.join(user_folder, filename)
 
@@ -211,26 +214,10 @@ def anonymize_file(filename):
 
     df.to_csv(output_path, index=False)
 
-    flash("File anonymized successfully")
-
-    return redirect(url_for('dashboard'))
-
-    user_folder = os.path.join(app.config['UPLOAD_FOLDER'], current_user.username)
-
-    input_path = os.path.join(user_folder, filename)
-
-    import pandas as pd
-
-    df = pd.read_csv(input_path)
-
-    for column in df.columns:
-        df[column] = df[column].apply(anonymize_data)
-
-    output_filename = f"anonymized_{filename}"
-
-    output_path = os.path.join(user_folder, output_filename)
-
-    df.to_csv(output_path, index=False)
+    log_activity(
+        current_user.username,
+        f"anonymized file: {filename}"
+    )
 
     flash("File anonymized successfully")
 
@@ -244,7 +231,10 @@ def mask_file(filename):
         flash("Masking only supports CSV files")
         return redirect(url_for('dashboard'))
 
-    user_folder = os.path.join(app.config['UPLOAD_FOLDER'], current_user.username)
+    user_folder = os.path.join(
+        app.config['UPLOAD_FOLDER'],
+        current_user.username
+    )
 
     input_path = os.path.join(user_folder, filename)
 
@@ -261,9 +251,15 @@ def mask_file(filename):
 
     df.to_csv(output_path, index=False)
 
+    log_activity(
+        current_user.username,
+        f"masked file: {filename}"
+    )
+
     flash("File masked successfully")
 
     return redirect(url_for('dashboard'))
+
 @app.route('/encrypt/<filename>')
 @login_required
 def encrypt_file(filename):
@@ -272,7 +268,10 @@ def encrypt_file(filename):
         flash("Encryption only supports CSV files")
         return redirect(url_for('dashboard'))
 
-    user_folder = os.path.join(app.config['UPLOAD_FOLDER'], current_user.username)
+    user_folder = os.path.join(
+        app.config['UPLOAD_FOLDER'],
+        current_user.username
+    )
 
     input_path = os.path.join(user_folder, filename)
 
@@ -288,6 +287,11 @@ def encrypt_file(filename):
     output_path = os.path.join(user_folder, output_filename)
 
     df.to_csv(output_path, index=False)
+
+    log_activity(
+        current_user.username,
+        f"encrypted file: {filename}"
+    )
 
     flash("File encrypted successfully")
 
@@ -308,8 +312,6 @@ def secure_delete_data(filename):
 
     os.makedirs(user_folder, exist_ok=True)
 
-    print("USER FOLDER:", user_folder)
-
     input_path = os.path.join(user_folder, filename)
 
     import pandas as pd
@@ -325,8 +327,6 @@ def secure_delete_data(filename):
 
     backup_path = os.path.join(user_folder, backup_filename)
 
-    print("BACKUP PATH:", backup_path)
-
     backup_df.to_csv(backup_path, index=False)
 
     for column in df.columns:
@@ -337,6 +337,11 @@ def secure_delete_data(filename):
     deleted_path = os.path.join(user_folder, deleted_filename)
 
     df.to_csv(deleted_path, index=False)
+
+    log_activity(
+        current_user.username,
+        f"secure deleted data in file: {filename}"
+    )
 
     flash("Sensitive data securely deleted")
 
@@ -370,11 +375,16 @@ def restore_data(filename):
     for column in df.columns:
         df[column] = df[column].apply(decrypt_data)
 
-    restored_name = "restored_" + original_name
+    restored_name = f"restored_{original_name}"
 
     restored_path = os.path.join(user_folder, restored_name)
 
     df.to_csv(restored_path, index=False)
+
+    log_activity(
+        current_user.username,
+        f"restored data from file: {filename}"
+    )
 
     flash("Data restored successfully!", "success")
 
@@ -388,7 +398,10 @@ def decrypt_file(filename):
         flash("Decryption only supports CSV files")
         return redirect(url_for('dashboard'))
 
-    user_folder = os.path.join(app.config['UPLOAD_FOLDER'], current_user.username)
+    user_folder = os.path.join(
+        app.config['UPLOAD_FOLDER'],
+        current_user.username
+    )
 
     input_path = os.path.join(user_folder, filename)
 
@@ -410,19 +423,14 @@ def decrypt_file(filename):
 
     df.to_csv(output_path, index=False)
 
+    log_activity(
+        current_user.username,
+        f"decrypted file: {filename}"
+    )
+
     flash("File decrypted successfully")
 
     return redirect(url_for('dashboard'))
-
-    output_filename = f"decrypted_{filename}"
-
-    output_path = os.path.join(user_folder, output_filename)
-
-    df.to_csv(output_path, index=False)
-
-    flash("File decrypted successfully")
-
-    return redirect(url_for('dashboard'))    
 
 @app.route('/download/<filename>')
 @login_required
@@ -443,3 +451,4 @@ def delete_file(filename):
 
     flash("File securely deleted")
     return redirect(url_for('dashboard'))
+
